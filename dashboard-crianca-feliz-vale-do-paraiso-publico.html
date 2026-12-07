@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Dashboard Criança Feliz — Vale do Paraíso (público)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        color-scheme: light dark;
+        /* Paleta 60/30/10 — Névoa de Quartzo / Azul Cobalto / Rosa Flamingo */
+        --bg: #f4eff1;            /* Névoa de Quartzo — 60% */
+        --surface: #fffdfd;
+        --surface-2: #ece4e7;
+        --ink: #262030;
+        --muted: #6f6373;
+        --border: #ddd0d6;
+        --cobalt: #0047ab;        /* Azul Cobalto — 30% */
+        --cobalt-deep: #003478;
+        --cobalt-soft: #dbe7fa;
+        --cobalt-ink: #003478;
+        --pink: #ff7ab6;          /* Rosa Flamingo — 10% */
+        --pink-deep: #c2255c;
+        --pink-soft: #ffe3f0;
+        --grid: #e2d6db;
+        --shadow: 0 1px 2px rgba(38, 32, 48, .05), 0 8px 24px rgba(38, 32, 48, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14131c;
+          --surface: #1e1c2a;
+          --surface-2: #282536;
+          --ink: #f3eef4;
+          --muted: #b3a7b8;
+          --border: #3a3549;
+          --cobalt: #6e9bff;
+          --cobalt-deep: #0b2c5f;
+          --cobalt-soft: #22355c;
+          --cobalt-ink: #a9c4ff;
+          --pink: #ff7ab6;
+          --pink-deep: #ff9cc9;
+          --pink-soft: #472239;
+          --grid: #332f45;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Source Sans 3", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      h1, h2, h3, .num { font-family: "Archivo", "Source Sans 3", sans-serif; }
+      a { color: var(--cobalt-ink); }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- Cabeçalho ---------- */
+      header.band {
+        background: linear-gradient(135deg, var(--cobalt-deep) 0%, #0047ab 62%, #0057cf 100%);
+        color: #fff;
+        margin: 0 -16px;
+        padding: 28px 16px 24px;
+      }
+      @media (prefers-color-scheme: dark) {
+        header.band { background: linear-gradient(135deg, #081c40 0%, #0b2c5f 62%, #103a7d 100%); }
+      }
+      .band-inner { max-width: 1120px; margin: 0 auto; }
+      .band .programa {
+        display: inline-block;
+        font-family: "Archivo", sans-serif;
+        font-size: .78rem; font-weight: 700;
+        letter-spacing: .08em; text-transform: uppercase;
+        background: rgba(255,255,255,.16);
+        border: 1px solid rgba(255,255,255,.35);
+        padding: 4px 10px; border-radius: 999px;
+        margin-bottom: 12px;
+      }
+      .band h1 { margin: 0 0 6px; font-size: clamp(1.55rem, 4.5vw, 2.3rem); font-weight: 800; line-height: 1.15; }
+      .band h1 .pink { color: var(--pink); }
+      .band p.sub { margin: 0; font-size: 1.02rem; color: #dbe7fa; max-width: 46rem; }
+      .band .meta {
+        display: flex; flex-wrap: wrap; gap: 8px 20px;
+        margin-top: 16px; font-size: .92rem; color: #cfe0f9;
+      }
+      .band .meta strong { color: #fff; }
+
+      /* ---------- Cartões de totais ---------- */
+      .kpis {
+        display: grid; gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+        margin-top: 22px;
+      }
+      .kpi {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 18px 14px;
+        box-shadow: var(--shadow);
+      }
+      .kpi .label {
+        font-family: "Archivo", sans-serif;
+        font-size: .8rem; font-weight: 700;
+        letter-spacing: .06em; text-transform: uppercase;
+        color: var(--muted);
+        display: flex; align-items: center; gap: 8px;
+      }
+      .kpi .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+      .kpi .num { font-size: 2.35rem; font-weight: 800; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+      .kpi .detail { font-size: .93rem; color: var(--muted); }
+      .kpi.total { background: #0047ab; border-color: #0047ab; color: #fff; }
+      .kpi.total .label, .kpi.total .detail { color: #cfe0f9; }
+      @media (prefers-color-scheme: dark) {
+        .kpi.total { background: #0b2c5f; border-color: #0b2c5f; }
+      }
+      .kpi .bar { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 10px; overflow: hidden; }
+      .kpi .bar i { display: block; height: 100%; border-radius: 3px; }
+
+      .note {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: var(--pink-soft);
+        border: 1px solid var(--pink);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-top: 16px;
+        font-size: .97rem;
+      }
+      .note strong { color: var(--pink-deep); }
+      .note svg { flex: none; margin-top: 2px; }
+
+      /* ---------- Seções / cartões ---------- */
+      section.card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 20px 20px 16px;
+        margin-top: 22px;
+      }
+      section.card h2 { margin: 0 0 4px; font-size: 1.28rem; font-weight: 700; }
+      section.card .desc { margin: 0 0 14px; color: var(--muted); font-size: .97rem; max-width: 52rem; }
+
+      .controls { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; margin-bottom: 8px; }
+      .controls .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .controls .group > span { font-size: .85rem; font-weight: 700; color: var(--muted); margin-right: 2px; }
+      .chip {
+        font-family: "Source Sans 3", sans-serif;
+        font-size: .9rem; font-weight: 600;
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+        min-height: 36px;
+      }
+      .chip:hover { border-color: var(--cobalt); }
+      .chip[aria-pressed="true"] { background: #0047ab; border-color: #0047ab; color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .chip[aria-pressed="true"] { background: #0b2c5f; border-color: var(--cobalt); color: #fff; }
+      }
+      .chip:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 6px 0 4px; font-size: .93rem; }
+      .legend .item { display: flex; align-items: center; gap: 8px; }
+      .legend .sw { width: 22px; height: 4px; border-radius: 2px; flex: none; }
+      .legend .swbox { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+
+      .chartbox { position: relative; }
+      .chartbox svg { display: block; width: 100%; height: auto; }
+      .tooltip {
+        position: absolute; pointer-events: none;
+        background: var(--ink); color: var(--bg);
+        border-radius: 10px; padding: 8px 12px;
+        font-size: .88rem; line-height: 1.45;
+        box-shadow: 0 6px 18px rgba(0,0,0,.25);
+        opacity: 0; transition: opacity .12s;
+        white-space: nowrap; z-index: 3;
+      }
+      .tooltip .t-title { font-family: "Archivo", sans-serif; font-weight: 700; }
+      .tooltip .row { display: flex; align-items: center; gap: 6px; }
+      .tooltip .sw { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+      .tooltip b { font-variant-numeric: tabular-nums; }
+
+      .split { display: grid; gap: 22px; grid-template-columns: 1.15fr .85fr; align-items: start; }
+      @media (max-width: 880px) { .split { grid-template-columns: 1fr; } }
+
+      /* ---------- Tabelas ---------- */
+      table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+      th, td { padding: 8px 10px; text-align: right; }
+      th:first-child, td:first-child { text-align: left; }
+      thead th {
+        font-family: "Archivo", sans-serif; font-size: .8rem; font-weight: 700;
+        letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+        border-bottom: 2px solid var(--border);
+      }
+      tbody td { border-bottom: 1px solid var(--border); }
+      tbody tr:last-child td { border-bottom: none; }
+      tfoot td { font-weight: 700; border-top: 2px solid var(--border); }
+      td .tag {
+        display: inline-block; font-size: .75rem; font-weight: 700;
+        background: var(--pink-soft); color: var(--pink-deep);
+        border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px;
+      }
+      .missing { color: var(--pink-deep); font-weight: 600; text-align: left !important; }
+
+      details.year {
+        border: 1px solid var(--border); border-radius: 12px;
+        margin-top: 10px; background: var(--surface);
+        overflow: hidden;
+      }
+      details.year summary {
+        cursor: pointer; padding: 10px 16px;
+        font-family: "Archivo", sans-serif; font-weight: 700;
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        min-height: 44px;
+      }
+      details.year summary .sum-total { color: var(--muted); font-family: "Source Sans 3", sans-serif; font-weight: 600; font-size: .92rem; }
+      details.year .tbl { padding: 0 8px 8px; }
+      details.year table th, details.year table td { padding: 6px 10px; font-size: .95rem; }
+
+      /* ---------- Extremos ---------- */
+      .extremes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+      .extreme {
+        border: 1px solid var(--border); border-radius: 14px;
+        padding: 16px 18px; background: var(--surface);
+      }
+      .extreme .label { font-family: "Archivo", sans-serif; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+      .extreme .num { font-size: 2rem; font-weight: 800; line-height: 1.15; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+      .extreme .when { font-weight: 700; }
+      .extreme .detail { color: var(--muted); font-size: .93rem; margin-top: 2px; }
+      .extreme.up { border-top: 5px solid #0047ab; }
+      .extreme.down { border-top: 5px solid var(--pink); }
+      .extreme.gest { border-top: 5px solid var(--pink); }
+
+      .alert {
+        display: flex; gap: 12px; align-items: flex-start;
+        border: 1.5px dashed var(--pink-deep);
+        background: var(--pink-soft);
+        border-radius: 14px; padding: 14px 18px; margin-top: 14px;
+      }
+      .alert .a-title { font-family: "Archivo", sans-serif; font-weight: 700; color: var(--pink-deep); }
+      .alert p { margin: 2px 0 0; }
+
+      /* ---------- Rodapé / fonte ---------- */
+      footer {
+        margin-top: 26px;
+        border-top: 2px solid var(--border);
+        padding-top: 18px;
+        font-size: .95rem; color: var(--muted);
+      }
+      footer .fonte {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 14px; padding: 16px 18px; color: var(--ink);
+      }
+      footer .fonte h2 { font-size: 1.05rem; margin: 0 0 6px; }
+      footer .fonte p { margin: 4px 0; }
+      footer .fonte a { word-break: break-all; }
+      footer .cred { margin-top: 14px; text-align: center; font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="band">
+        <div class="band-inner">
+          <span class="programa">Primeira Infância no SUAS · Criança Feliz</span>
+          <h1>Visitas realizadas em <span class="pink">Vale do Paraíso/RO</span></h1>
+          <p class="sub">Visitas domiciliares do Programa Criança Feliz a crianças e gestantes acompanhadas pelo SUAS no município, mês a mês, de julho de 2020 a setembro de 2026.</p>
+          <div class="meta">
+            <span><strong>Município:</strong> Vale do Paraíso/RO (código IBGE 110180)</span>
+            <span><strong>Período:</strong> jul/2020 a set/2026 · 74 meses com dados</span>
+            <span><strong>Fonte:</strong> VisData · MDS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Cartões de totais -->
+      <div class="kpis" role="group" aria-label="Totais do período">
+        <div class="kpi total">
+          <div class="label">Total de visitas no período</div>
+          <div class="num" id="kpi-total">20.406</div>
+          <div class="detail">jul/2020 a set/2026 · crianças + gestantes</div>
+        </div>
+        <div class="kpi">
+          <div class="label"><span class="dot" style="background:#0047ab"></span>Visitas a crianças</div>
+          <div class="num" id="kpi-criancas" style="color:var(--cobalt-ink)">19.329</div>
+          <div class="detail" id="kpi-criancas-pct">94,7% do total de visitas</div>
+          <div class="bar"><i style="background:#0047ab" id="bar-criancas"></i></div>
+        </div>
+        <div class="kpi">
+          <div class="label"><span class="dot" style="background:var(--pink)"></span>Visitas a gestantes</div>
+          <div class="num" id="kpi-gestantes" style="color:var(--pink-deep)">1.077</div>
+          <div class="detail" id="kpi-gestantes-pct">5,3% do total de visitas</div>
+          <div class="bar"><i style="background:var(--pink)" id="bar-gestantes"></i></div>
+        </div>
+        <div class="kpi">
+          <div class="label"><span class="dot" style="background:var(--pink)"></span>Último mês · set/2026</div>
+          <div class="num">292</div>
+          <div class="detail">272 visitas a crianças · 20 a gestantes</div>
+        </div>
+      </div>
+
+      <div class="note" role="note">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#c2255c" stroke-width="2"/><path d="M12 11v5" stroke="#c2255c" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.5" fill="#c2255c"/></svg>
+        <p style="margin:0"><strong>Como ler os números:</strong> são <strong>visitas realizadas</strong>, e não o número de crianças e gestantes diferentes — a mesma criança ou gestante recebe várias visitas ao longo do acompanhamento. Este painel do MDS também <strong>não traz recorte por território nem por faixa etária</strong> dentro do município.</p>
+      </div>
+
+      <!-- Série mensal -->
+      <section class="card" aria-labelledby="titulo-serie">
+        <h2 id="titulo-serie">Visitas por mês</h2>
+        <p class="desc">Evolução mensal das visitas a crianças e a gestantes. Passe o dedo ou o mouse sobre o gráfico para ver os valores de cada mês. Em janeiro de 2025 o painel não traz dados, por isso a linha é interrompida nesse ponto.</p>
+
+        <div class="controls">
+          <div class="group" role="group" aria-label="Série exibida">
+            <span>Série:</span>
+            <button type="button" class="chip" data-series="ambas" aria-pressed="true">Crianças e gestantes</button>
+            <button type="button" class="chip" data-series="criancas" aria-pressed="false">Só crianças</button>
+            <button type="button" class="chip" data-series="gestantes" aria-pressed="false">Só gestantes</button>
+          </div>
+          <div class="group" role="group" aria-label="Período exibido">
+            <span>Período:</span>
+            <button type="button" class="chip" data-year="all" aria-pressed="true">Tudo</button>
+            <button type="button" class="chip" data-year="2020" aria-pressed="false">2020</button>
+            <button type="button" class="chip" data-year="2021" aria-pressed="false">2021</button>
+            <button type="button" class="chip" data-year="2022" aria-pressed="false">2022</button>
+            <button type="button" class="chip" data-year="2023" aria-pressed="false">2023</button>
+            <button type="button" class="chip" data-year="2024" aria-pressed="false">2024</button>
+            <button type="button" class="chip" data-year="2025" aria-pressed="false">2025</button>
+            <button type="button" class="chip" data-year="2026" aria-pressed="false">2026</button>
+          </div>
+        </div>
+
+        <div class="legend" id="serie-legend">
+          <span class="item"><span class="sw" style="background:#0047ab"></span>Visitas a crianças</span>
+          <span class="item"><span class="sw" style="background:var(--pink)"></span>Visitas a gestantes</span>
+        </div>
+
+        <div class="chartbox" id="chartbox">
+          <svg id="chart-mensal" viewBox="0 0 960 400" role="img" aria-label="Gráfico de linhas com as visitas mensais a crianças e gestantes de julho de 2020 a setembro de 2026"></svg>
+          <div class="tooltip" id="tooltip" aria-hidden="true"></div>
+        </div>
+        <p class="desc" style="margin:10px 0 0" id="chart-caption">Pico da série: 371 visitas a crianças em set/2021. A escala muda ao filtrar “Só gestantes”, porque os valores mensais são bem menores (0 a 40).</p>
+      </section>
+
+      <!-- Por ano -->
+      <section class="card" aria-labelledby="titulo-ano">
+        <h2 id="titulo-ano">Visitas por ano</h2>
+        <p class="desc">Totais anuais de visitas a crianças e gestantes. Os anos de 2020, 2025 e 2026 são parciais — veja as observações na tabela.</p>
+        <div class="split">
+          <div>
+            <div class="legend">
+              <span class="item"><span class="swbox" style="background:#0047ab"></span>Crianças</span>
+              <span class="item"><span class="swbox" style="background:var(--pink)"></span>Gestantes</span>
+            </div>
+            <div class="chartbox">
+              <svg id="chart-anual" viewBox="0 0 620 380" role="img" aria-label="Gráfico de barras empilhadas com os totais anuais de visitas a crianças e gestantes"></svg>
+            </div>
+          </div>
+          <div>
+            <table aria-label="Totais de visitas por ano">
+              <thead>
+                <tr><th scope="col">Ano</th><th scope="col">Crianças</th><th scope="col">Gestantes</th><th scope="col">Total</th></tr>
+              </thead>
+              <tbody id="tbody-anos"></tbody>
+              <tfoot>
+                <tr><td>Total</td><td id="tf-criancas">19.329</td><td id="tf-gestantes">1.077</td><td id="tf-total">20.406</td></tr>
+              </tfoot>
+            </table>
+            <p style="font-size:.9rem;color:var(--muted);margin:10px 0 0">
+              * 2020: apenas jul–dez (início da série).<br />
+              ** 2025: fev–dez — janeiro não consta no painel.<br />
+              *** 2026: jan–set (ano em andamento no painel).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Extremos -->
+      <section class="card" aria-labelledby="titulo-extremos">
+        <h2 id="titulo-extremos">Maiores e menores meses</h2>
+        <p class="desc">Os extremos da série mensal entre julho de 2020 e setembro de 2026.</p>
+        <div class="extremes">
+          <div class="extreme up">
+            <div class="label">Maior mês · total</div>
+            <div class="num">389 visitas</div>
+            <div class="when">setembro de 2021</div>
+            <div class="detail">371 a crianças · 18 a gestantes — também o pico de visitas a crianças.</div>
+          </div>
+          <div class="extreme down">
+            <div class="label">Menor mês · total</div>
+            <div class="num">7 visitas</div>
+            <div class="when">outubro de 2020</div>
+            <div class="detail">7 a crianças · 0 a gestantes, no início da série.</div>
+          </div>
+          <div class="extreme gest">
+            <div class="label">Pico de visitas a gestantes</div>
+            <div class="num">40 visitas</div>
+            <div class="when">julho de 2022</div>
+            <div class="detail">No mesmo mês foram 284 visitas a crianças (324 no total).</div>
+          </div>
+        </div>
+        <div class="alert" role="note">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 3 2.5 20h19L12 3z" stroke="#c2255c" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.4" stroke="#c2255c" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.3" fill="#c2255c"/></svg>
+          <div>
+            <span class="a-title">Janeiro de 2025 não aparece no painel</span>
+            <p>O VisData não traz linha para jan/2025 em Vale do Paraíso. Por isso a série tem 74 meses com dados em um intervalo de 75 meses, e o total de 2025 soma apenas fevereiro a dezembro.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detalhe mensal -->
+      <section class="card" aria-labelledby="titulo-detalhe">
+        <h2 id="titulo-detalhe">Detalhe mês a mês</h2>
+        <p class="desc">Todos os meses da série, ano a ano. Toque em um ano para abrir a tabela completa.</p>
+        <div id="detalhes"></div>
+      </section>
+
+      <!-- Fonte -->
+      <footer>
+        <div class="fonte">
+          <h2>Fonte dos dados</h2>
+          <p><strong>VisData — Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome (MDS)</strong>, painel “Visitas realizadas pelo Programa Primeira Infância no SUAS / Criança Feliz”, município de Vale do Paraíso/RO (código 110180).</p>
+          <p><strong>Última atualização do painel:</strong> 09/11/2026 · <strong>Período exibido:</strong> julho de 2020 a setembro de 2026.</p>
+          <p>Consultar o painel original: <a href="https://visdata.mds.gov.br/vis/data3/v.php?q[]=r6JtZJCtgbBtxKW25rV%2FfmhkhJFpl21kmK19ZnJ1ZXOmaX7KrV%2BMlWilo5TJ7rJvsLqqn7R0s6%2BjoLycbt2yoIDxf2lwfHCg2qXAs3KhydaYpXiZvufAmXeDqK%2FmXMhvmo7KxlPhpZjLm7CjnbSardyedY6tX4yVaJZtXH2mbZerqaGf7JyydnejiZZnnmljhrl9VLCwmqiZnLyvo5LKxJiSfamPsIFpaHheWqRZsL2YmbzUls9lc9OtgmhwdGVjmZ65wZxNxdaf1l2Yy99usXeulqbsnojCqaK8nG7Qnp%2FQ4Ihvr72itsf8B7ucn8aBl89dqcbutqidu1Ws3pq5t7GOu8Kmiq2Uz9xtl66xlqg84K7BWnsaG6DPr6J937JUsrGoo%2B2awG6pkrjNnOSel77ubaSdupZa4J7Awpiby8amjYv2F%2Biypqtoqantmrlum5J315zdpqe%2B7m2moamho%2FOasa%2Bqqcecr%2Ba5bg%3D%3D&amp;ag=m&amp;codigo=110180" target="_blank" rel="noopener">VisData/MDS — Visitas do Criança Feliz em Vale do Paraíso/RO</a></p>
+          <p>Os números contam <strong>visitas realizadas</strong>, não pessoas distintas atendidas. O painel não desagrega os dados por território nem por faixa etária.</p>
+        </div>
+        <p class="cred">Observatório Socioassistencial de Vale do Paraíso/RO · Vigilância Socioassistencial · SUAS</p>
+      </footer>
+
+    </div>
+
+    <script>
+      "use strict";
+      /* ===== Dados — VisData/MDS, Vale do Paraíso/RO (110180), jul/2020–set/2026 =====
+         c = visitas a crianças · g = visitas a gestantes · null = mês sem linha no painel */
+      var MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+      var MESES_EXT = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+      var DATA = [
+        {y:2020,m:7,c:113,g:2},{y:2020,m:8,c:63,g:6},{y:2020,m:9,c:299,g:11},{y:2020,m:10,c:7,g:0},{y:2020,m:11,c:166,g:8},{y:2020,m:12,c:178,g:2},
+        {y:2021,m:1,c:302,g:9},{y:2021,m:2,c:246,g:11},{y:2021,m:3,c:337,g:12},{y:2021,m:4,c:277,g:19},{y:2021,m:5,c:291,g:34},{y:2021,m:6,c:295,g:25},{y:2021,m:7,c:351,g:19},{y:2021,m:8,c:346,g:13},{y:2021,m:9,c:371,g:18},{y:2021,m:10,c:327,g:11},{y:2021,m:11,c:314,g:14},{y:2021,m:12,c:308,g:18},
+        {y:2022,m:1,c:316,g:18},{y:2022,m:2,c:287,g:20},{y:2022,m:3,c:274,g:20},{y:2022,m:4,c:257,g:24},{y:2022,m:5,c:277,g:26},{y:2022,m:6,c:335,g:36},{y:2022,m:7,c:284,g:40},{y:2022,m:8,c:308,g:30},{y:2022,m:9,c:252,g:30},{y:2022,m:10,c:292,g:36},{y:2022,m:11,c:258,g:24},{y:2022,m:12,c:274,g:18},
+        {y:2023,m:1,c:319,g:27},{y:2023,m:2,c:283,g:15},{y:2023,m:3,c:231,g:10},{y:2023,m:4,c:317,g:8},{y:2023,m:5,c:352,g:6},{y:2023,m:6,c:338,g:7},{y:2023,m:7,c:155,g:2},{y:2023,m:8,c:275,g:8},{y:2023,m:9,c:344,g:10},{y:2023,m:10,c:335,g:9},{y:2023,m:11,c:308,g:9},{y:2023,m:12,c:332,g:9},
+        {y:2024,m:1,c:328,g:7},{y:2024,m:2,c:332,g:9},{y:2024,m:3,c:343,g:11},{y:2024,m:4,c:337,g:14},{y:2024,m:5,c:348,g:16},{y:2024,m:6,c:203,g:10},{y:2024,m:7,c:100,g:5},{y:2024,m:8,c:348,g:15},{y:2024,m:9,c:343,g:15},{y:2024,m:10,c:323,g:12},{y:2024,m:11,c:322,g:13},{y:2024,m:12,c:338,g:14},
+        {y:2025,m:1,c:null,g:null},{y:2025,m:2,c:102,g:2},{y:2025,m:3,c:129,g:5},{y:2025,m:4,c:223,g:8},{y:2025,m:5,c:74,g:4},{y:2025,m:6,c:133,g:6},{y:2025,m:7,c:233,g:12},{y:2025,m:8,c:267,g:8},{y:2025,m:9,c:230,g:7},{y:2025,m:10,c:224,g:14},{y:2025,m:11,c:254,g:15},{y:2025,m:12,c:228,g:18},
+        {y:2026,m:1,c:202,g:14},{y:2026,m:2,c:207,g:19},{y:2026,m:3,c:231,g:17},{y:2026,m:4,c:230,g:15},{y:2026,m:5,c:234,g:16},{y:2026,m:6,c:215,g:18},{y:2026,m:7,c:133,g:17},{y:2026,m:8,c:249,g:27},{y:2026,m:9,c:272,g:20}
+      ];
+
+      var fmt = function (n) { return n.toLocaleString("pt-BR"); };
+      var fmtPct = function (p) { return p.toFixed(1).replace(".", ",") + "%"; };
+      function el(tag, attrs, parent) {
+        var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      function txt(tag, attrs, parent, content) {
+        var e = el(tag, attrs, parent);
+        e.textContent = content;
+        return e;
+      }
+      function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+      /* ===== Totais calculados a partir da série ===== */
+      var totC = 0, totG = 0;
+      DATA.forEach(function (d) { if (d.c !== null) { totC += d.c; totG += d.g; } });
+      var tot = totC + totG;
+      document.getElementById("kpi-total").textContent = fmt(tot);
+      document.getElementById("kpi-criancas").textContent = fmt(totC);
+      document.getElementById("kpi-gestantes").textContent = fmt(totG);
+      document.getElementById("kpi-criancas-pct").textContent = fmtPct(totC / tot * 100) + " do total de visitas";
+      document.getElementById("kpi-gestantes-pct").textContent = fmtPct(totG / tot * 100) + " do total de visitas";
+      document.getElementById("bar-criancas").style.width = (totC / tot * 100) + "%";
+      document.getElementById("bar-gestantes").style.width = (totG / tot * 100) + "%";
+      document.getElementById("tf-criancas").textContent = fmt(totC);
+      document.getElementById("tf-gestantes").textContent = fmt(totG);
+      document.getElementById("tf-total").textContent = fmt(tot);
+
+      /* ===== Agregado por ano ===== */
+      var ANOS = [];
+      (function () {
+        var map = {};
+        DATA.forEach(function (d) {
+          if (!map[d.y]) { map[d.y] = { y: d.y, c: 0, g: 0 }; ANOS.push(map[d.y]); }
+          if (d.c !== null) { map[d.y].c += d.c; map[d.y].g += d.g; }
+        });
+      })();
+      var ANO_NOTA = { 2020: "*", 2025: "**", 2026: "***" };
+      var tbody = document.getElementById("tbody-anos");
+      ANOS.forEach(function (a) {
+        var tr = document.createElement("tr");
+        var tdY = document.createElement("td");
+        tdY.innerHTML = "<strong>" + a.y + "</strong>" + (ANO_NOTA[a.y] ? '<span class="tag">' + ANO_NOTA[a.y] + " parcial</span>" : "");
+        tr.appendChild(tdY);
+        [a.c, a.g, a.c + a.g].forEach(function (v) {
+          var td = document.createElement("td"); td.textContent = fmt(v); tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      /* ===== Gráfico anual (barras empilhadas) ===== */
+      function drawYearChart() {
+        var svg = document.getElementById("chart-anual");
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var W = 620, H = 380, mL = 48, mR = 10, mT = 26, mB = 36;
+        var pw = W - mL - mR, ph = H - mT - mB;
+        var maxT = Math.max.apply(null, ANOS.map(function (a) { return a.c + a.g; }));
+        var yMax = Math.ceil(maxT * 1.05 / 1000) * 1000;
+        var cobalt = cssVar("--cobalt") === "#6e9bff" ? "#3f74d6" : "#0047ab";
+        var pink = cssVar("--pink");
+        var grid = cssVar("--grid"), muted = cssVar("--muted"), ink = cssVar("--ink");
+        for (var v = 0; v <= yMax; v += 1000) {
+          var y = mT + ph - (v / yMax) * ph;
+          el("line", { x1: mL, x2: W - mR, y1: y, y2: y, stroke: grid, "stroke-width": 1 }, svg);
+          var t = txt("text", { x: mL - 8, y: y + 4, "text-anchor": "end", "font-size": 12, fill: muted }, svg, fmt(v));
+        }
+        var slot = pw / ANOS.length, bw = Math.min(64, slot * 0.58);
+        ANOS.forEach(function (a, i) {
+          var cx = mL + slot * i + slot / 2, x = cx - bw / 2;
+          var hC = (a.c / yMax) * ph, hG = (a.g / yMax) * ph;
+          var yBase = mT + ph;
+          el("rect", { x: x, y: yBase - hC, width: bw, height: hC, fill: cobalt, rx: 2 }, svg);
+          el("rect", { x: x, y: yBase - hC - hG, width: bw, height: Math.max(hG, 1.5), fill: pink, rx: 2 }, svg);
+          txt("text", { x: cx, y: yBase - hC - hG - 8, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: ink, "font-family": "Archivo, sans-serif" }, svg, fmt(a.c + a.g));
+          if (hC > 26) txt("text", { x: cx, y: yBase - hC / 2 + 5, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: "#ffffff" }, svg, fmt(a.c));
+          txt("text", { x: cx, y: H - 14, "text-anchor": "middle", "font-size": 13.5, "font-weight": 600, fill: muted }, svg, a.y + (ANO_NOTA[a.y] || ""));
+        });
+      }
+
+      /* ===== Gráfico mensal (linhas) ===== */
+      var state = { series: "ambas", year: "all" };
+      var chartGeom = null;
+
+      function niceMax(max) {
+        var target = max * 1.08;
+        var steps = [40, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500];
+        for (var i = 0; i < steps.length; i++) if (steps[i] >= target) return steps[i];
+        return Math.ceil(target / 100) * 100;
+      }
+      function tickStep(yMax) { return yMax <= 50 ? 10 : (yMax <= 200 ? 50 : 100); }
+
+      function drawMonthly() {
+        var svg = document.getElementById("chart-mensal");
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var tooltip = document.getElementById("tooltip");
+        tooltip.style.opacity = 0;
+
+        var pts = state.year === "all" ? DATA.slice() : DATA.filter(function (d) { return d.y === Number(state.year); });
+        var showC = state.series !== "gestantes";
+        var showG = state.series !== "criancas";
+        var max = 0;
+        pts.forEach(function (d) {
+          if (d.c === null) return;
+          if (showC) max = Math.max(max, d.c);
+          if (showG) max = Math.max(max, d.g);
+        });
+        var yMax = niceMax(max), step = tickStep(yMax);
+
+        var W = 960, H = 400, mL = 46, mR = 18, mT = 30, mB = 36;
+        var pw = W - mL - mR, ph = H - mT - mB;
+        var n = pts.length;
+        var X = function (i) { return n === 1 ? mL + pw / 2 : mL + (i / (n - 1)) * pw; };
+        var Y = function (v) { return mT + ph - (v / yMax) * ph; };
+
+        var cobalt = cssVar("--cobalt"), pink = cssVar("--pink");
+        var grid = cssVar("--grid"), muted = cssVar("--muted"), ink = cssVar("--ink");
+
+        for (var v = 0; v <= yMax; v += step) {
+          var gy = Y(v);
+          el("line", { x1: mL, x2: W - mR, y1: gy, y2: gy, stroke: grid, "stroke-width": 1 }, svg);
+          txt("text", { x: mL - 8, y: gy + 4, "text-anchor": "end", "font-size": 12.5, fill: muted }, svg, fmt(v));
+        }
+        el("line", { x1: mL, x2: W - mR, y1: Y(0), y2: Y(0), stroke: muted, "stroke-width": 1.2 }, svg);
+
+        /* Rótulos do eixo X */
+        pts.forEach(function (d, i) {
+          var label = null, anchor = "middle";
+          if (state.year === "all") {
+            if (i === 0) { label = "jul/2020"; anchor = "start"; }
+            else if (d.m === 1) label = String(d.y);
+          } else {
+            label = MESES[d.m - 1];
+          }
+          if (label) txt("text", { x: X(i), y: H - 12, "text-anchor": anchor, "font-size": 12.5, "font-weight": d.m === 1 || state.year !== "all" ? 600 : 400, fill: muted }, svg, label);
+        });
+
+        /* Marcador do mês sem dados (jan/2025) */
+        pts.forEach(function (d, i) {
+          if (d.c === null) {
+            el("line", { x1: X(i), x2: X(i), y1: mT + 6, y2: Y(0), stroke: cssVar("--pink-deep"), "stroke-width": 1.4, "stroke-dasharray": "4 4" }, svg);
+            txt("text", { x: X(i), y: mT - 8, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: cssVar("--pink-deep") }, svg, "jan/2025 sem dados");
+          }
+        });
+
+        function pathFor(key) {
+          var segs = [], cur = [];
+          pts.forEach(function (d, i) {
+            if (d.c === null) { if (cur.length) { segs.push(cur); cur = []; } return; }
+            cur.push([X(i), Y(d[key])]);
+          });
+          if (cur.length) segs.push(cur);
+          return segs;
+        }
+        function drawSeries(key, color, area) {
+          var segs = pathFor(key);
+          if (area) {
+            segs.forEach(function (seg) {
+              if (seg.length < 2) return;
+              var p = "M" + seg.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" L");
+              p += " L" + seg[seg.length - 1][0].toFixed(1) + "," + Y(0) + " L" + seg[0][0].toFixed(1) + "," + Y(0) + " Z";
+              el("path", { d: p, fill: color, opacity: 0.13, stroke: "none" }, svg);
+            });
+          }
+          segs.forEach(function (seg) {
+            var p = seg.map(function (q, j) { return (j === 0 ? "M" : "L") + q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ");
+            el("path", { d: p, fill: "none", stroke: color, "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+          });
+        }
+        if (showC) drawSeries("c", cobalt, true);
+        if (showG) drawSeries("g", pink, false);
+
+        /* Anotação do pico (só na visão completa de crianças) */
+        if (state.year === "all" && showC) {
+          var pi = 0, pv = -1;
+          pts.forEach(function (d, i) { if (d.c !== null && d.c > pv) { pv = d.c; pi = i; } });
+          el("circle", { cx: X(pi), cy: Y(pv), r: 5, fill: cobalt, stroke: "#fff", "stroke-width": 2 }, svg);
+          txt("text", { x: X(pi), y: Y(pv) - 14, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: ink, "font-family": "Archivo, sans-serif" }, svg, "pico: " + fmt(pv) + " em set/2021");
+        }
+
+        /* Guia e pontos do tooltip */
+        var guide = el("line", { y1: mT, y2: Y(0), stroke: muted, "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0 }, svg);
+        var dotC = el("circle", { r: 5.5, fill: cobalt, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
+        var dotG = el("circle", { r: 5.5, fill: pink, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
+        var hit = el("rect", { x: mL, y: mT, width: pw, height: ph, fill: "transparent" }, svg);
+
+        chartGeom = { pts: pts, X: X, Y: Y, showC: showC, showG: showG, mL: mL, pw: pw, W: W, H: H };
+
+        function onMove(evt) {
+          var rect = svg.getBoundingClientRect();
+          var clientX = (evt.touches && evt.touches[0]) ? evt.touches[0].clientX : evt.clientX;
+          var sx = (clientX - rect.left) / rect.width * W;
+          var best = -1, bd = Infinity;
+          pts.forEach(function (d, i) { var dd = Math.abs(X(i) - sx); if (dd < bd) { bd = dd; best = i; } });
+          if (best < 0) return;
+          var d = pts[best];
+          guide.setAttribute("x1", X(best)); guide.setAttribute("x2", X(best)); guide.setAttribute("opacity", 1);
+          var html = '<div class="t-title">' + MESES_EXT[d.m - 1] + " de " + d.y + "</div>";
+          if (d.c === null) {
+            html += "<div>Sem dados no painel do MDS</div>";
+            dotC.setAttribute("opacity", 0); dotG.setAttribute("opacity", 0);
+          } else {
+            if (showC) { html += '<div class="row"><span class="sw" style="background:#5b8def"></span>Crianças: <b>' + fmt(d.c) + "</b></div>"; dotC.setAttribute("cx", X(best)); dotC.setAttribute("cy", Y(d.c)); dotC.setAttribute("opacity", 1); }
+            if (showG) { html += '<div class="row"><span class="sw" style="background:#ff7ab6"></span>Gestantes: <b>' + fmt(d.g) + "</b></div>"; dotG.setAttribute("cx", X(best)); dotG.setAttribute("cy", Y(d.g)); dotG.setAttribute("opacity", 1); }
+            if (showC && showG) html += '<div class="row">Total: <b>' + fmt(d.c + d.g) + "</b></div>";
+          }
+          tooltip.innerHTML = html;
+          var px = X(best) / W * rect.width;
+          var py = (d.c === null ? 60 : Math.min(Y(d.c || 0), Y(d.g || 0))) / H * rect.height;
+          tooltip.style.opacity = 1;
+          var tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+          var left = px + 14; if (left + tw > rect.width - 4) left = px - tw - 14;
+          var top = py - th - 10; if (top < 0) top = py + 16;
+          tooltip.style.left = left + "px"; tooltip.style.top = top + "px";
+        }
+        function onLeave() {
+          tooltip.style.opacity = 0;
+          guide.setAttribute("opacity", 0); dotC.setAttribute("opacity", 0); dotG.setAttribute("opacity", 0);
+        }
+        hit.addEventListener("mousemove", onMove);
+        hit.addEventListener("touchstart", onMove, { passive: true });
+        hit.addEventListener("touchmove", onMove, { passive: true });
+        hit.addEventListener("mouseleave", onLeave);
+      }
+
+      /* ===== Controles ===== */
+      function wireChips(attr, key) {
+        var chips = document.querySelectorAll("[data-" + attr + "]");
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+            chip.setAttribute("aria-pressed", "true");
+            state[key] = chip.getAttribute("data-" + attr);
+            var legend = document.getElementById("serie-legend");
+            if (key === "series") {
+              legend.style.display = state.series === "ambas" ? "" : "none";
+              document.getElementById("chart-caption").textContent = state.series === "gestantes"
+                ? "Escala própria para gestantes: os valores mensais vão de 0 (out/2020) a 40 (jul/2022)."
+                : "Pico da série: 371 visitas a crianças em set/2021. A escala muda ao filtrar “Só gestantes”, porque os valores mensais são bem menores (0 a 40).";
+            }
+            drawMonthly();
+          });
+        });
+      }
+      wireChips("series", "series");
+      wireChips("year", "year");
+
+      /* ===== Tabelas mensais por ano (detalhes) ===== */
+      var detWrap = document.getElementById("detalhes");
+      ANOS.forEach(function (a, idx) {
+        var rows = DATA.filter(function (d) { return d.y === a.y; });
+        var det = document.createElement("details");
+        det.className = "year";
+        if (idx === ANOS.length - 1) det.open = true;
+        var sum = document.createElement("summary");
+        sum.innerHTML = "<span>" + a.y + (ANO_NOTA[a.y] ? " " + ANO_NOTA[a.y] : "") + '</span><span class="sum-total">Total do ano: ' + fmt(a.c + a.g) + " visitas</span>";
+        det.appendChild(sum);
+        var div = document.createElement("div"); div.className = "tbl";
+        var table = document.createElement("table");
+        table.setAttribute("aria-label", "Visitas mensais de " + a.y);
+        table.innerHTML = "<thead><tr><th scope='col'>Mês</th><th scope='col'>Crianças</th><th scope='col'>Gestantes</th><th scope='col'>Total</th></tr></thead>";
+        var tb = document.createElement("tbody");
+        rows.forEach(function (d) {
+          var tr = document.createElement("tr");
+          if (d.c === null) {
+            tr.innerHTML = "<td>" + MESES_EXT[d.m - 1] + "</td><td class='missing' colspan='3'>sem dados no painel</td>";
+          } else {
+            tr.innerHTML = "<td>" + MESES_EXT[d.m - 1] + "</td><td>" + fmt(d.c) + "</td><td>" + fmt(d.g) + "</td><td><strong>" + fmt(d.c + d.g) + "</strong></td>";
+          }
+          tb.appendChild(tr);
+        });
+        table.appendChild(tb);
+        div.appendChild(table);
+        det.appendChild(div);
+        detWrap.appendChild(det);
+      });
+
+      drawYearChart();
+      drawMonthly();
+
+      /* Redesenha ao trocar o esquema de cores do sistema (cores dos gráficos vêm das variáveis) */
+      if (window.matchMedia) {
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        var onScheme = function () { drawYearChart(); drawMonthly(); };
+        if (mq.addEventListener) mq.addEventListener("change", onScheme);
+        else if (mq.addListener) mq.addListener(onScheme);
+      }
+    </script>
+  </body>
+</html>
